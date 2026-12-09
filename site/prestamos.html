@@ -34,7 +34,7 @@ h2{font:700 20px/1.1 var(--display);margin:0;text-transform:uppercase;letter-spa
 .muted{color:var(--muted);font-size:13px}
 .tag{background:var(--chip);border-radius:6px;padding:1px 6px;font:500 11px var(--mono);color:var(--fg);white-space:nowrap}
 .pill{font:800 11px var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;color:#fff;white-space:nowrap}
-.pill.activo{background:var(--p2)}.pill.vencido{background:var(--bad)}.pill.devuelto{background:var(--good)}
+.pill.activo{background:var(--p2)}.pill.pendiente{background:#7a5cc0}.pill.vencido{background:var(--bad)}.pill.devuelto{background:var(--good)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;padding:7px 11px}
 .seg button[aria-pressed="true"]{background:var(--fg);color:#fff}
@@ -115,6 +115,39 @@ h2{font:700 20px/1.1 var(--display);margin:0;text-transform:uppercase;letter-spa
   </section>
 
 <style>
+.rform{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--bg);border:1px dashed var(--line)}
+.rform .who{grid-template-columns:minmax(0,1fr)}
+.rbadge{font:800 11px var(--body);background:var(--bad);color:#fff;border-radius:999px;padding:3px 8px}
+.pill.abierta{background:var(--warn)}.pill.completa{background:var(--good)}.pill.cerrada{background:var(--muted)}
+.offs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.off{display:inline-flex;gap:4px;align-items:center;font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--fg);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.off b{color:var(--c)}
+.mine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:700;margin-top:6px;color:var(--fg)}
+.accs{display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.acc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.acc .who-c{font-size:14px}
+.need{font:600 12px var(--body);color:var(--warn)}
+</style>
+  <section class="panel" aria-labelledby="h-sol">
+    <div class="ph"><h2 id="h-sol">Solicitudes</h2>
+      <div class="filters"><div class="seg" role="group" aria-label="Estado de solicitudes" id="rstate"><button data-r="open" aria-pressed="true">Abiertas</button><button data-r="done" aria-pressed="false">Cerradas</button></div><button class="primary" id="rnew">+ Pedir cartas</button></div>
+    </div>
+    <form class="rform" id="rform" hidden>
+      <div class="ph"><strong style="font:700 16px var(--display);text-transform:uppercase">Formulario de solicitud</strong><span class="muted">Los demás verán qué buscas y dirán cuántas pueden prestar.</span></div>
+      <div class="who"><label>¿Quién pide?<select id="rby"></select></label></div>
+      <div class="search" id="rsearch"></div>
+      <ul class="cl" id="rlistd"></ul>
+      <div class="row2">
+        <label>La necesito para<input type="date" id="rneed"></label>
+        <label>Nota<input id="rnote" maxlength="80" placeholder="Ej: armando mazo Vader para el regional"></label>
+      </div>
+      <div class="row2"><label>Devolvería antes de<input type="date" id="rdue"></label><span></span></div>
+      <div class="go"><button type="button" id="rcancel">Cancelar</button><button class="primary" id="rsend">Publicar solicitud</button></div>
+    </form>
+    <div class="loans" id="rlist"></div>
+  </section>
+
+<style>
 .grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
 @media (max-width:920px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .who{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
@@ -171,6 +204,7 @@ ul.cl{list-style:none;margin:0;padding:0;display:grid}
       <ul class="cl" id="dlist"></ul>
       <div class="row2">
         <label>Devolver antes de<input type="date" id="ddue"></label>
+        <label>Estado<select id="dstate"><option value="now">Entregado ahora</option><option value="pend">Por entregar (acordado)</option></select></label>
         <label>Nota<input id="dnote" maxlength="80" placeholder="Ej: para el torneo del sábado"></label>
       </div>
       <div class="go"><span class="muted">Valor prestado <strong id="dtotal">$0</strong></span><button class="primary" id="dcreate">Registrar préstamo</button></div>
@@ -218,6 +252,7 @@ ul.cl{list-style:none;margin:0;padding:0;display:grid}
 
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:600px){.filters{width:100%}.filters .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.filters .seg button{flex:none;white-space:nowrap}}
 .loans{display:grid;gap:10px}
 .loan{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
 .loan>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px;align-items:center}
@@ -229,7 +264,7 @@ ul.cl{list-style:none;margin:0;padding:0;display:grid}
 .lrt{display:grid;justify-items:end;gap:4px}
 .lsub{grid-column:1/-1;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .lbody{padding:12px 14px;display:grid;gap:12px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));counter-reset:s;position:relative}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:s;position:relative}
 .step{display:grid;justify-items:center;text-align:center;gap:4px;font-size:12px;color:var(--muted);position:relative}
 .step:before{content:"";position:absolute;top:13px;left:-50%;width:100%;border-top:2px solid var(--line);z-index:0}
 .step:first-child:before{display:none}
@@ -246,7 +281,7 @@ ul.cl{list-style:none;margin:0;padding:0;display:grid}
   <section class="panel" aria-labelledby="h-lista">
     <div class="ph"><h2 id="h-lista">Préstamos</h2>
       <div class="filters">
-        <div class="seg" role="group" aria-label="Estado" id="fstate"><button data-s="act" aria-pressed="true">Activos</button><button data-s="vencido" aria-pressed="false">Vencidos</button><button data-s="devuelto" aria-pressed="false">Devueltos</button><button data-s="all" aria-pressed="false">Todos</button></div>
+        <div class="seg" role="group" aria-label="Estado" id="fstate"><button data-s="act" aria-pressed="true">Activos</button><button data-s="pendiente" aria-pressed="false">Por entregar</button><button data-s="vencido" aria-pressed="false">Vencidos</button><button data-s="devuelto" aria-pressed="false">Devueltos</button><button data-s="all" aria-pressed="false">Todos</button></div>
         <select id="fperson" aria-label="Filtrar por persona"></select>
       </div>
     </div>
@@ -321,20 +356,22 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},lsSe
 // La clave del grupo viaja en el link (prestamos.html#k=CLAVE) y se recuerda en el dispositivo
 let gkey=null;{const m=decodeURIComponent(location.hash.slice(1)).match(/^k=([\w-]{16,})$/);
   if(m){gkey=m[1];lsSet(KEYK,gkey);}else{gkey=lsGet(KEYK);if(gkey)history.replaceState(null,"",location.pathname+location.search+"#k="+gkey);}}
-const DB={users:{},loans:{}};let ready=false,fb=null;
-let S={users:[],loans:[]};
+const DB={users:{},loans:{},requests:{}};let ready=false,fb=null;
+let S={users:[],loans:[],reqs:[]};
 const arr=x=>Array.isArray(x)?x:Object.values(x||{});
 const clone=o=>JSON.parse(JSON.stringify(o));
 function derive(){
   S.users=Object.entries(DB.users).map(([id,u])=>({...u,id})).filter(u=>!u.deleted).sort((a,b)=>(a.order||0)-(b.order||0));
   S.loans=Object.entries(DB.loans).map(([id,l])=>({...l,id,items:arr(l.items).map(it=>({ret:0,...it})),log:arr(l.log)})).filter(l=>!l.deleted)
     .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+  S.reqs=Object.entries(DB.requests||{}).map(([id,r])=>({...r,id,items:arr(r.items),offers:r.offers||{}})).filter(r=>!r.deleted).sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
 function setLive(t,c){const el=$("live");el.textContent=t;el.className="chip"+(c?" "+c:"");}
 function write(path,val){
-  const [col,id]=path.split("/");DB[col][id]=clone(val);
+  const seg=path.split("/");let o=DB;for(const k of seg.slice(0,-1))o=o[k]=(o[k]&&typeof o[k]==="object")?o[k]:{};
+  if(val==null)delete o[seg[seg.length-1]];else o[seg[seg.length-1]]=clone(val);
   if(!online){lsSet(LOCALK,JSON.stringify(DB));return;}
-  fb.set(fb.ref(fb.db,`grupos/${gkey}/${path}`),clone(val)).catch(()=>{toast("No se pudo guardar. Revisa la conexión e inténtalo de nuevo.");});
+  fb.set(fb.ref(fb.db,`grupos/${gkey}/${path}`),val==null?null:clone(val)).catch(()=>{toast("No se pudo guardar. Revisa la conexión e inténtalo de nuevo.");});
 }
 // Cada cambio guarda solo los préstamos/personas que toca (así dos personas pueden editar a la vez) y se puede deshacer
 let undoList=null;
@@ -346,18 +383,19 @@ const strip=l=>{const o=clone(l);delete o.id;return o;};
 const seed=()=>SEED.forEach((n,i)=>write("users/u"+(i+1),{name:n,color:COLORS[i%COLORS.length],order:i+1}));
 async function connect(){
   $("gate").hidden=true;
-  if(!online){try{const o=JSON.parse(lsGet(LOCALK)||"{}");DB.users=o.users||{};DB.loans=o.loans||{};}catch(e){}
+  if(!online){try{const o=JSON.parse(lsGet(LOCALK)||"{}");DB.users=o.users||{};DB.loans=o.loans||{};DB.requests=o.requests||{};}catch(e){}
     if(!Object.keys(DB.users).length)seed();ready=true;setLive("Modo prueba: falta configurar Firebase, se guarda solo aquí","warn");render();return;}
   if(!gkey){$("gate").hidden=false;setLive("Falta la clave del grupo","warn");$("loading").textContent="Entra con el link del grupo o la clave.";return;}
   try{
     const V="10.12.2",[{initializeApp},{getDatabase,ref,onValue,set}]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`)]);
     const db=getDatabase(initializeApp(FIREBASE));fb={db,ref,set};
-    const got={users:false,loans:false},base=`grupos/${gkey}`;
+    const got={users:false,loans:false,requests:false},base=`grupos/${gkey}`;
     const t=setTimeout(()=>{if(!ready){$("loading").textContent="No se pudo conectar con la base del grupo. Revisa la conexión o la clave y recarga.";setLive("Sin conexión","bad");}},10000);
     const fail=()=>{clearTimeout(t);$("loading").textContent="La clave del grupo no es válida o la base no responde.";setLive("Sin acceso","bad");$("gate").hidden=false;};
-    const check=()=>{if(got.users&&got.loans){clearTimeout(t);ready=true;render();}};
+    const check=()=>{if(got.users&&got.loans&&got.requests){clearTimeout(t);ready=true;render();}};
     onValue(ref(db,base+"/users"),s=>{DB.users=s.val()||{};if(!got.users){got.users=true;if(!s.exists())seed();}check();if(ready)render();},fail);
     onValue(ref(db,base+"/loans"),s=>{DB.loans=s.val()||{};got.loans=true;check();if(ready)render();},fail);
+    onValue(ref(db,base+"/requests"),s=>{DB.requests=s.val()||{};got.requests=true;check();if(ready)render();},fail);
     onValue(ref(db,".info/connected"),s=>{if(ready||s.val())setLive(s.val()?`En vivo · ${GROUP_NAME}`:"Sin conexión, reintentando…",s.val()?"":"warn");});
   }catch(e){$("loading").textContent="No se pudo cargar Firebase. Revisa tu conexión y recarga.";setLive("Sin conexión","bad");}
 }
@@ -381,12 +419,14 @@ const out=it=>it.q-(it.ret||0);
 const keyOf=(l,k)=>l+":"+k;
 function sublent(l,k){let n=0;for(const x of S.loans)x.items.forEach(it=>{if(it.src&&it.src.l===l&&it.src.k===k)n+=out(it);});return n;}
 const heldQ=(l,k)=>{const it=L(l)?.items[k];return it?out(it)-sublent(l,k):0;};
-function status(l){if(l.items.every(it=>out(it)<=0))return "devuelto";if(l.due&&daysTo(l.due)<0)return "vencido";return "activo";}
+function status(l){if(l.pending)return "pendiente";if(l.items.every(it=>out(it)<=0))return "devuelto";if(l.due&&daysTo(l.due)<0)return "vencido";return "activo";}
+const live=l=>{const s=status(l);return s!=="devuelto"&&s!=="pendiente";};
+const PL={pendiente:"por entregar"},pl=s=>PL[s]||s;
 const outVal=l=>l.items.reduce((a,it)=>a+price(it)*Math.max(0,out(it)),0);
 const outQty=l=>l.items.reduce((a,it)=>a+Math.max(0,out(it)),0);
 const allVal=l=>l.items.reduce((a,it)=>a+price(it)*it.q,0);
 const used=uid=>S.loans.some(l=>l.from===uid||l.to===uid||l.items.some(it=>it.owner===uid));
-function holdings(u){const r=[];for(const l of S.loans){if(l.to!==u)continue;l.items.forEach((it,k)=>{const h=heldQ(l.id,k);if(h>0)r.push({l:l.id,k,it,h});});}return r;}
+function holdings(u){const r=[];for(const l of S.loans){if(l.to!==u||l.pending)continue;l.items.forEach((it,k)=>{const h=heldQ(l.id,k);if(h>0)r.push({l:l.id,k,it,h});});}return r;}
 
 // ---- Miniaturas, zoom y lightbox (igual que tradeos) ----
 const thumb=(it,cls="")=>it.custom||!BYPID.get(it.pid)?`<span class="thumb m ${cls}" aria-hidden="true">M</span>`:`<button type="button" class="thumb ${cls}" data-pid="${it.pid}" aria-label="Ver imagen de ${esc(cname(it))}"><img loading="lazy" src="${img(it.pid,200)}" alt=""></button>`;
@@ -429,12 +469,12 @@ function makeSearch(box,onPick){
 // ---- Grupo ----
 function renderPeople(){
   const html=S.users.map(u=>{
-    let lent=0,has=0;for(const l of S.loans){if(l.from===u.id)lent+=outVal(l);if(l.to===u.id)has+=outVal(l);}
+    let lent=0,has=0;for(const l of S.loans){if(!live(l))continue;if(l.from===u.id)lent+=outVal(l);if(l.to===u.id)has+=outVal(l);}
     return `<div class="pc" style="--c:${u.color}"><span class="dot"></span><input data-u="${u.id}" value="${esc(u.name)}" maxlength="18" aria-label="Nombre"><button class="x" data-del="${u.id}" aria-label="Quitar a ${esc(u.name)}" ${used(u.id)?"disabled title=\"Tiene préstamos registrados\"":""}>✕</button><small>Prestó ${money(lent)} · tiene ${money(has)}</small></div>`;}).join("");
   $("people").innerHTML=html+`<form class="addp" id="addp"><input id="newp" placeholder="Agregar Kogotero" maxlength="18" aria-label="Nombre de la nueva persona"><button>Agregar</button></form>`;
   $("me").innerHTML=`<option value="">— Elegir —</option>`+S.users.map(u=>`<option value="${u.id}"${u.id===me?" selected":""}>${esc(u.name)}</option>`).join("");
-  const act=S.loans.filter(l=>status(l)!=="devuelto");
-  const st=[[money(act.reduce((a,l)=>a+outVal(l),0)),"en préstamo ahora"],[act.reduce((a,l)=>a+outQty(l),0),"cartas fuera"],[act.length,"préstamos activos"],[S.loans.filter(l=>status(l)==="vencido").length,"vencidos","bad"]];
+  const act=S.loans.filter(live),pend=S.loans.filter(l=>l.pending);
+  const st=[[money(act.reduce((a,l)=>a+outVal(l),0)),"en préstamo ahora"],[act.reduce((a,l)=>a+outQty(l),0),"cartas fuera"],[pend.length,"por entregar"],[S.loans.filter(l=>status(l)==="vencido").length,"vencidos","bad"]];
   $("stats").innerHTML=st.map(([v,t,c])=>`<div class="st ${c||""}"><b>${v}</b><span>${t}</span></div>`).join("");
 }
 $("people").addEventListener("change",e=>{const i=e.target.closest("input[data-u]");if(!i)return;const id=i.dataset.u,n=i.value.trim();
@@ -444,7 +484,7 @@ $("people").addEventListener("submit",e=>{e.preventDefault();const n=$("newp").v
   commit([["users/"+uid(),{name:n,color:COLORS[(ord-1)%COLORS.length],order:ord}]],`${n} se unió a los Kogoteros`);$("newp").focus();});
 $("people").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b||b.disabled)return;const id=b.dataset.del;
   commit([["users/"+id,{...DB.users[id],deleted:true}]],"Persona quitada");});
-$("me").addEventListener("change",e=>{me=e.target.value||null;lsSet(MEK,me||"");if(me){D.from=me;D.items=[];}render();});
+$("me").addEventListener("change",e=>{me=e.target.value||null;lsSet(MEK,me||"");if(me){D.from=me;D.items=[];R.by=me;}render();});
 
 // ---- Nuevo préstamo ----
 makeSearch($("dsearch"),c=>{if(!D.from){toast("Primero elige quién presta");return;}
@@ -484,7 +524,8 @@ $("dlist").addEventListener("change",e=>{const s=e.target.closest("select[data-k
 $("dcreate").addEventListener("click",()=>{
   if(D.from===D.to){toast("Quien presta y quien recibe deben ser distintos");return;}
   const re=D.items.some(it=>it.src),id=uid();
-  const l={from:D.from,to:D.to,date:today(),ts:Date.now(),due:$("ddue").value||null,note:$("dnote").value.trim(),items:D.items.map(it=>({...it,ret:0})),log:[logE(re?"Préstamo registrado (incluye re-préstamo)":"Préstamo registrado")]};
+  const pend=$("dstate").value==="pend";
+  const l={from:D.from,to:D.to,date:today(),agreed:today(),pending:pend,ts:Date.now(),due:$("ddue").value||null,note:$("dnote").value.trim(),items:D.items.map(it=>({...it,ret:0})),log:[logE(re?"Préstamo registrado (incluye re-préstamo)":"Préstamo registrado")]};
   D.items=[];$("ddue").value="";$("dnote").value="";openL.add(id);
   commit([["loans/"+id,l]],`${U(l.from).name} → ${U(l.to).name}: préstamo registrado`);});
 
@@ -492,7 +533,7 @@ $("dcreate").addEventListener("click",()=>{
 let fview="map",fsel=null;const openT=new Set();
 let showV=lsGet("swu-loans-showv")==="1";const pv=v=>showV?" · "+money(v):"";
 $("fv-val").onclick=()=>{showV=!showV;lsSet("swu-loans-showv",showV?"1":"0");renderFlow();};
-function edges(){const m=new Map();for(const l of S.loans){if(status(l)==="devuelto")continue;const k=l.from+">"+l.to;const e=m.get(k)||{from:l.from,to:l.to,q:0,v:0,loans:[],late:false};e.q+=outQty(l);e.v+=outVal(l);e.loans.push(l);if(status(l)==="vencido")e.late=true;m.set(k,e);}return [...m.values()];}
+function edges(){const m=new Map();for(const l of S.loans){if(!live(l))continue;const k=l.from+">"+l.to;const e=m.get(k)||{from:l.from,to:l.to,q:0,v:0,loans:[],late:false};e.q+=outQty(l);e.v+=outVal(l);e.loans.push(l);if(status(l)==="vencido")e.late=true;m.set(k,e);}return [...m.values()];}
 const svg=$("svg");
 function drawMap(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
@@ -528,16 +569,16 @@ function loanMini(l){return `<div class="mini">${l.items.filter(it=>out(it)>0).m
 function renderFocus(){
   const f=$("focus");if(!fsel){f.innerHTML="";return;}
   let title,ls;
-  if(fsel.e){const [a,b]=fsel.e.split(">");title=`<span class="who-c" style="--c:${U(a).color}">${esc(U(a).name)}</span> → <span class="who-c" style="--c:${U(b).color}">${esc(U(b).name)}</span>`;ls=S.loans.filter(l=>l.from===a&&l.to===b&&status(l)!=="devuelto");}
-  else{const u=U(fsel.u);title=`<span class="who-c" style="--c:${u.color}">${esc(u.name)}</span><span class="muted">presta y recibe</span>`;ls=S.loans.filter(l=>(l.from===u.id||l.to===u.id)&&status(l)!=="devuelto");}
-  f.innerHTML=`<h3>${title}<button class="x" id="fclr" aria-label="Cerrar detalle">✕</button></h3>`+(ls.length?ls.map(l=>`<details class="tn" style="--c:${U(l.from).color}" ${ls.length===1?"open":""}><summary><span class="nm">${esc(U(l.from).name)} → ${esc(U(l.to).name)}</span><span class="muted">${outQty(l)} carta${outQty(l)===1?"":"s"}${pv(outVal(l))}</span><span class="sp"></span><span class="pill ${status(l)}">${status(l)}</span></summary><div class="body"><div class="muted">Desde ${fd(l.date)}${l.due?" · vence "+fd(l.due):""}${l.note?" · "+esc(l.note):""}</div>${loanMini(l)}<button data-goto="${l.id}">Ver en la lista ↓</button></div></details>`).join(""):`<p class="muted">Sin préstamos activos.</p>`);
+  if(fsel.e){const [a,b]=fsel.e.split(">");title=`<span class="who-c" style="--c:${U(a).color}">${esc(U(a).name)}</span> → <span class="who-c" style="--c:${U(b).color}">${esc(U(b).name)}</span>`;ls=S.loans.filter(l=>l.from===a&&l.to===b&&live(l));}
+  else{const u=U(fsel.u);title=`<span class="who-c" style="--c:${u.color}">${esc(u.name)}</span><span class="muted">presta y recibe</span>`;ls=S.loans.filter(l=>(l.from===u.id||l.to===u.id)&&live(l));}
+  f.innerHTML=`<h3>${title}<button class="x" id="fclr" aria-label="Cerrar detalle">✕</button></h3>`+(ls.length?ls.map(l=>`<details class="tn" style="--c:${U(l.from).color}" ${ls.length===1?"open":""}><summary><span class="nm">${esc(U(l.from).name)} → ${esc(U(l.to).name)}</span><span class="muted">${outQty(l)} carta${outQty(l)===1?"":"s"}${pv(outVal(l))}</span><span class="sp"></span><span class="pill ${status(l)}">${pl(status(l))}</span></summary><div class="body"><div class="muted">Desde ${fd(l.date)}${l.due?" · vence "+fd(l.due):""}${l.note?" · "+esc(l.note):""}</div>${loanMini(l)}<button data-goto="${l.id}">Ver en la lista ↓</button></div></details>`).join(""):`<p class="muted">Sin préstamos activos.</p>`);
 }
 $("focus").addEventListener("click",e=>{if(e.target.id==="fclr"){fsel=null;drawMap();renderFocus();return;}
   const g=e.target.closest("[data-goto]");if(g){openL.add(g.dataset.goto);fstate="all";fperson="";renderLoans();document.querySelector(`.loan[data-id="${g.dataset.goto}"]`)?.scrollIntoView({behavior:"smooth",block:"start"});}});
 // Árbol por dueño: cada carta sigue su cadena de re-préstamos
 function buildTree(){
   const kids=new Map(),roots=new Map();
-  for(const l of S.loans){if(status(l)==="devuelto")continue;l.items.forEach((it,k)=>{if(out(it)<=0)return;const n={l,k,it};
+  for(const l of S.loans){if(!live(l))continue;l.items.forEach((it,k)=>{if(out(it)<=0)return;const n={l,k,it};
     if(it.src){const key=keyOf(it.src.l,it.src.k);(kids.get(key)||kids.set(key,[]).get(key)).push(n);}else{(roots.get(it.owner)||roots.set(it.owner,[]).get(it.owner)).push(n);}});}
   const branch=(insts,path)=>{const by=new Map();for(const n of insts){const k=n.l.to;(by.get(k)||by.set(k,[]).get(k)).push(n);}
     return [...by.entries()].map(([to,ns])=>{const p=path+">"+to,sub=ns.flatMap(n=>kids.get(keyOf(n.l.id,n.k))||[]);
@@ -571,19 +612,22 @@ function loanHTML(l){
   const s=status(l),a=U(l.from),b=U(l.to),q=outQty(l),tq=l.items.reduce((x,it)=>x+it.q,0);
   const dueTxt=l.due?(s==="devuelto"?`vencía ${fd(l.due)}`:daysTo(l.due)<0?`venció hace ${-daysTo(l.due)} d`:daysTo(l.due)===0?"vence hoy":`vence en ${daysTo(l.due)} d`):"sin fecha de devolución";
   const retD=s==="devuelto"?(l.log.filter(x=>/Devolvi/.test(x.t)).pop()?.d||""):"";
-  const steps=`<div class="steps"><div class="step done"><i>✓</i><b>Prestado</b>${fd(l.date)}</div><div class="step ${s==="devuelto"?"done":s==="vencido"?"late":"now"}"><i>${s==="vencido"?"!":s==="devuelto"?"✓":"2"}</i><b>Con ${esc(b.name)}</b>${s==="devuelto"?"terminado":q<tq?`${tq-q} de ${tq} ya volvieron`:dueTxt}</div><div class="step ${s==="devuelto"?"done":""}"><i>${s==="devuelto"?"✓":"3"}</i><b>Devuelto</b>${retD?fd(retD):"pendiente"}</div></div>`;
+  const P=s==="pendiente";
+  const steps=`<div class="steps"><div class="step done"><i>✓</i><b>Acordado</b>${fd(l.agreed||l.date)}</div><div class="step ${P?"now":"done"}"><i>${P?"2":"✓"}</i><b>Entregado</b>${P?"falta pasar la carta":fd(l.date)}</div><div class="step ${P?"":s==="devuelto"?"done":s==="vencido"?"late":"now"}"><i>${P?"3":s==="vencido"?"!":s==="devuelto"?"✓":"3"}</i><b>Con ${esc(b.name)}</b>${P?"":s==="devuelto"?"terminado":q<tq?`${tq-q} de ${tq} ya volvieron`:dueTxt}</div><div class="step ${s==="devuelto"?"done":""}"><i>${s==="devuelto"?"✓":"4"}</i><b>Devuelto</b>${retD?fd(retD):"pendiente"}</div></div>`;
   const items=l.items.map((it,k)=>{const c=it.custom?null:BYPID.get(it.pid),o=out(it),sl=sublent(l.id,k),h=o-sl;
     const subTo=sl?S.loans.filter(x=>x.items.some(y=>y.src&&y.src.l===l.id&&y.src.k===k&&out(y)>0)).map(x=>U(x.to).name):[];
-    return `<li class="ci">${thumb(it)}<div><div class="nm">${esc(cname(it))}</div><div class="meta">${c?`<span class="tag">${esc(SETABBR[c.set]||"")}</span><span>${it.v==="F"?"Foil":"Normal"}</span>`:it.custom?`<span class="tag">Manual</span>`:""}${it.owner!==l.from?`<span class="tag">dueño: ${esc(U(it.owner).name)}</span>`:""}<span>${o>0?`${o} de ${it.q} fuera`:`${it.q} devuelta${it.q===1?"":"s"}`}</span>${c?`<a href="https://www.tcgplayer.com/product/${c.pid}" target="_blank" rel="noopener">TCGplayer ↗</a>`:""}</div>${sl?`<div class="hint">${sl} re-prestada${sl===1?"":"s"} a ${esc(subTo.join(", "))}: debe volver primero.</div>`:""}</div><div class="rt"><span class="money">${money(price(it)*it.q)}</span>${h>0?`<button data-ret="${k}">Devolver${h>1?" 1":""}</button>`:""}</div></li>`;}).join("");
+    return `<li class="ci">${thumb(it)}<div><div class="nm">${esc(cname(it))}</div><div class="meta">${c?`<span class="tag">${esc(SETABBR[c.set]||"")}</span><span>${it.v==="F"?"Foil":"Normal"}</span>`:it.custom?`<span class="tag">Manual</span>`:""}${it.owner!==l.from?`<span class="tag">dueño: ${esc(U(it.owner).name)}</span>`:""}<span>${P?`${it.q} por entregar`:o>0?`${o} de ${it.q} fuera`:`${it.q} devuelta${it.q===1?"":"s"}`}</span>${c?`<a href="https://www.tcgplayer.com/product/${c.pid}" target="_blank" rel="noopener">TCGplayer ↗</a>`:""}</div>${sl?`<div class="hint">${sl} re-prestada${sl===1?"":"s"} a ${esc(subTo.join(", "))}: debe volver primero.</div>`:""}</div><div class="rt"><span class="money">${money(price(it)*it.q)}</span>${h>0&&!P?`<button data-ret="${k}">Devolver${h>1?" 1":""}</button>`:""}</div></li>`;}).join("");
   const log=`<ol class="log">${l.log.map(x=>`<li>${fd(x.d)} · ${esc(x.t)}${x.by?` <span>(${esc(x.by)})</span>`:""}</li>`).join("")}</ol>`;
   const canAll=l.items.some((it,k)=>out(it)-sublent(l.id,k)>0);
-  return `<details class="loan" data-id="${l.id}"${openL.has(l.id)?" open":""}><summary><div class="lft"><span class="who-c" style="--c:${a.color}">${esc(a.name)}</span><span class="ar">→</span><span class="who-c" style="--c:${b.color}">${esc(b.name)}</span></div><div class="lrt"><span class="pill ${s}">${s}</span></div><div class="lsub"><span>${tq} carta${tq===1?"":"s"} · <span class="money">${money(allVal(l))}</span></span><span>${fd(l.date)} · ${dueTxt}</span>${l.note?`<span>${esc(l.note)}</span>`:""}</div></summary><div class="lbody">${steps}<ul class="cl">${items}</ul><details class="sub"><summary>Historial</summary>${log}</details><div class="lact"><button data-copy>Copiar</button><button class="del" data-delloan>Eliminar</button>${canAll?`<button class="primary" data-retall>Devolver todo</button>`:""}</div></div></details>`;
+  return `<details class="loan" data-id="${l.id}"${openL.has(l.id)?" open":""}><summary><div class="lft"><span class="who-c" style="--c:${a.color}">${esc(a.name)}</span><span class="ar">→</span><span class="who-c" style="--c:${b.color}">${esc(b.name)}</span></div><div class="lrt"><span class="pill ${s}">${pl(s)}</span></div><div class="lsub"><span>${tq} carta${tq===1?"":"s"} · <span class="money">${money(allVal(l))}</span></span><span>${P?`acordado ${fd(l.agreed||l.date)} · falta entregar`:`${fd(l.date)} · ${dueTxt}`}</span>${l.note?`<span>${esc(l.note)}</span>`:""}</div></summary><div class="lbody">${steps}<ul class="cl">${items}</ul><details class="sub"><summary>Historial</summary>${log}</details><div class="lact"><button data-copy>Copiar</button><button class="del" data-delloan>${P?"Cancelar":"Eliminar"}</button>${P?`<button class="primary" data-deliver>Marcar entregado</button>`:canAll?`<button class="primary" data-retall>Devolver todo</button>`:""}</div></div></details>`;
 }
 $("loans").addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("loan"))return;if(d.open)openL.add(d.dataset.id);else openL.delete(d.dataset.id);},true);
 $("fstate").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b){fstate=b.dataset.s;renderLoans();}});
 $("fperson").addEventListener("change",e=>{fperson=e.target.value;renderLoans();});
 let armDel=null;
 $("loans").addEventListener("click",async e=>{const d=e.target.closest(".loan");if(!d)return;const l=L(d.dataset.id);if(!l)return;
+  if(e.target.closest("[data-deliver]")){const n=clone(l);n.pending=false;n.agreed=n.agreed||n.date;n.date=today();n.log.push(logE(`${U(l.from).name} entregó las cartas a ${U(l.to).name}`));
+    commit([["loans/"+l.id,strip(n)]],"Entregado: ahora cuenta como prestado");return;}
   const r=e.target.closest("[data-ret]");
   if(r){const n=clone(l),it=n.items[+r.dataset.ret];it.ret=(it.ret||0)+1;n.log.push(logE(`Devolvió ${cname(it)}`));if(status(n)==="devuelto")n.log.push(logE("Devolvió todo"));
     commit([["loans/"+l.id,strip(n)]],"Devolución registrada");return;}
@@ -597,18 +641,82 @@ $("loans").addEventListener("click",async e=>{const d=e.target.closest(".loan");
   if(e.target.closest("[data-copy]"))copyText(loanText(l),"Préstamo copiado");
 });
 
+// ---- Solicitudes: formulario para pedir y responder "puedo prestar N" ----
+const R={by:null,items:[]};let rstate="open";const openR=new Set();
+const rget=(r,k)=>S.loans.filter(l=>l.req===r.id).reduce((a,l)=>a+l.items.filter(it=>it.rk===k).reduce((b,it)=>b+it.q,0),0);
+const rrem=(r,k)=>Math.max(0,(r.items[k]?.q||0)-rget(r,k));
+const offOf=(r,u,k)=>{const o=r.offers[u];return o?(+o[k]||0):0;};
+const accepted=r=>new Set(S.loans.filter(l=>l.req===r.id).map(l=>l.from));
+function rstatus(r){if(r.items.every((_,k)=>rrem(r,k)===0))return "completa";if(r.closed)return "cerrada";return "abierta";}
+makeSearch($("rsearch"),c=>{const ex=R.items.find(it=>!it.custom&&it.pid===c.pid);if(ex)ex.q=Math.min(20,ex.q+1);else R.items.push({pid:c.pid,v:c.N!=null?"N":"F",q:1});renderRForm();});
+function renderRForm(){
+  if(!R.by)R.by=(me&&S.users.some(u=>u.id===me))?me:(S.users[0]?.id||null);
+  $("rby").innerHTML=S.users.map(u=>`<option value="${u.id}"${u.id===R.by?" selected":""}>${esc(u.name)}</option>`).join("");
+  $("rlistd").innerHTML=R.items.length?R.items.map((it,k)=>`<li class="ci">${thumb(it)}<div><div class="nm">${esc(cname(it))}</div><div class="meta">${it.custom?"":`<span class="tag">${esc(SETABBR[BYPID.get(it.pid)?.set]||"")}</span>`}<span>${money(price(it))} c/u</span></div></div><div class="rt"><span class="muted">Cantidad</span><span><span class="qty"><button type="button" data-a="dec" data-k="${k}" aria-label="Una menos">−</button><span>${it.q}</span><button type="button" data-a="inc" data-k="${k}" aria-label="Una más">+</button></span><button type="button" class="x" data-a="del" data-k="${k}" aria-label="Quitar">✕</button></span></div></li>`).join(""):`<li class="blank">Busca las cartas que necesitas.</li>`;
+  $("rsend").disabled=!(R.by&&R.items.length);
+}
+$("rnew").onclick=()=>{$("rform").hidden=!$("rform").hidden;if(!$("rform").hidden){renderRForm();$("rsearch").querySelector("input").focus();}};
+$("rcancel").onclick=()=>{$("rform").hidden=true;R.items=[];};
+$("rby").addEventListener("change",e=>{R.by=e.target.value;});
+$("rlistd").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const k=+b.dataset.k,it=R.items[k];
+  if(b.dataset.a==="del")R.items.splice(k,1);if(b.dataset.a==="dec")it.q=Math.max(1,it.q-1);if(b.dataset.a==="inc")it.q=Math.min(20,it.q+1);renderRForm();});
+$("rform").addEventListener("submit",e=>{e.preventDefault();if(!R.by||!R.items.length)return;const id=uid();
+  const r={by:R.by,date:today(),ts:Date.now(),need:$("rneed").value||null,due:$("rdue").value||null,note:$("rnote").value.trim(),items:clone(R.items)};
+  R.items=[];["rneed","rdue","rnote"].forEach(i=>$(i).value="");$("rform").hidden=true;openR.add(id);rstate="open";
+  commit([["requests/"+id,r]],`${U(r.by).name} publicó una solicitud`);});
+function reqHTML(r){
+  const st=rstatus(r),by=U(r.by),open=st==="abierta",tot=r.items.reduce((a,it)=>a+it.q,0),rem=r.items.reduce((a,_,k)=>a+rrem(r,k),0);
+  const acc=accepted(r),offerers=Object.keys(r.offers).filter(u=>r.items.some((_,k)=>offOf(r,u,k)>0));
+  const pend=offerers.filter(u=>!acc.has(u)&&r.items.some((_,k)=>offOf(r,u,k)>0&&rrem(r,k)>0));
+  const isBy=me===r.by,canOffer=me&&!isBy&&open;
+  const items=r.items.map((it,k)=>{const offs=offerers.filter(u=>offOf(r,u,k)>0).map(u=>{const x=U(u);return `<span class="off" style="--c:${x.color}"><b>${esc(x.name)}</b> ${offOf(r,u,k)}${acc.has(u)?" ✓":""}</span>`;}).join("");
+    const mineN=me?offOf(r,me,k):0;
+    return `<li class="ci">${thumb(it)}<div><div class="nm">${esc(cname(it))}</div><div class="meta"><span>Pide ${it.q}</span>${rrem(r,k)<it.q?`<span>· ${it.q-rrem(r,k)} conseguida${it.q-rrem(r,k)===1?"":"s"}</span>`:""}${open&&rrem(r,k)>0?`<span class="need">· faltan ${rrem(r,k)}</span>`:""}</div>${offs?`<div class="offs">${offs}</div>`:open?`<div class="hint">Nadie la ha ofrecido todavía.</div>`:""}${canOffer?`<div class="mine">Yo puedo prestar: <span class="qty"><button data-off="${k}" data-d="-1" aria-label="Una menos">−</button><span>${mineN}</span><button data-off="${k}" data-d="1" aria-label="Una más">+</button></span>${mineN?"":`<span class="muted" style="font-weight:500">(0 = no tengo)</span>`}</div>`:""}</div><div class="rt"><span class="money">${money(price(it)*it.q)}</span></div></li>`;}).join("");
+  const accBox=pend.length||acc.size?`<div class="accs">${pend.map(u=>{const x=U(u),n=r.items.reduce((a,_,k)=>a+Math.min(offOf(r,u,k),rrem(r,k)),0);
+      return `<div class="acc"><span><span class="who-c" style="--c:${x.color}">${esc(x.name)}</span> puede prestar ${n} carta${n===1?"":"s"}</span>${isBy?`<button class="primary" data-acc="${u}">Aceptar oferta</button>`:`<span class="muted">Esperando que ${esc(by.name)} acepte</span>`}</div>`;}).join("")}${[...acc].map(u=>{const lo=S.loans.filter(l=>l.req===r.id&&l.from===u),pe=lo.some(l=>l.pending);return `<div class="acc"><span><span class="who-c" style="--c:${U(u).color}">${esc(U(u).name)}</span> → <span class="who-c" style="--c:${by.color}">${esc(by.name)}</span> ${pe?"acordado, falta entregar":"entregado ✓"}</span>${pe&&lo[0]?`<button data-goto-l="${lo[0].id}">Ver préstamo ↓</button>`:""}</div>`;}).join("")}</div>`:"";
+  const hint=!me?`<p class="hint" style="margin:0">Elige quién eres arriba ("Tú eres") para ofrecer cartas.</p>`:"";
+  return `<details class="loan" data-r="${r.id}"${openR.has(r.id)?" open":""}><summary><div class="lft"><span class="who-c" style="--c:${by.color}">${esc(by.name)}</span><span class="ar">pide ${tot} carta${tot===1?"":"s"}</span></div><div class="lrt"><span class="pill ${st}">${st}</span></div><div class="lsub"><span>${fd(r.date)}</span>${r.need?`<span>la necesita para el ${fd(r.need)}</span>`:""}${open?`<span>${offerers.length} oferta${offerers.length===1?"":"s"} · faltan ${rem}</span>`:""}${r.note?`<span>${esc(r.note)}</span>`:""}</div></summary><div class="lbody">${hint}<ul class="cl">${items}</ul>${accBox}${isBy&&st!=="completa"?`<div class="lact">${open?`<button data-rclose>Cerrar solicitud</button>`:`<button data-ropen>Reabrir</button>`}<button class="del" data-rdel>Eliminar</button></div>`:""}</div></details>`;
+}
+function renderReqs(){
+  $("rstate").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===rstate));
+  const ab=S.reqs.filter(r=>rstatus(r)==="abierta"),ls=rstate==="open"?ab:S.reqs.filter(r=>rstatus(r)!=="abierta");
+  $("h-sol").innerHTML=`Solicitudes${ab.length?` <span class="rbadge">${ab.length} abierta${ab.length===1?"":"s"}</span>`:""}`;
+  $("rlist").innerHTML=ls.length?ls.map(reqHTML).join(""):`<div class="blank">${rstate==="open"?"No hay solicitudes abiertas. ¿Te falta una carta? Toca \"+ Pedir cartas\".":"No hay solicitudes cerradas."}</div>`;
+  if(!$("rform").hidden)renderRForm();
+}
+$("rstate").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(b){rstate=b.dataset.r;renderReqs();}});
+$("rlist").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.r)return;if(d.open)openR.add(d.dataset.r);else openR.delete(d.dataset.r);},true);
+let armRD=null;
+$("rlist").addEventListener("click",e=>{const d=e.target.closest("details[data-r]");if(!d)return;const r=S.reqs.find(x=>x.id===d.dataset.r);if(!r)return;
+  const o=e.target.closest("[data-off]");
+  if(o){if(!me){toast("Primero elige quién eres arriba");return;}const k=+o.dataset.off,n=Math.max(0,Math.min(20,offOf(r,me,k)+(+o.dataset.d)));
+    write(`requests/${r.id}/offers/${me}/${k}`,n||null);render();return;}
+  const a=e.target.closest("[data-acc]");
+  if(a){const u=a.dataset.acc,items=[];r.items.forEach((it,k)=>{const n=Math.min(offOf(r,u,k),rrem(r,k));if(n>0)items.push({...(it.custom?{custom:true,name:it.name,price:it.price}:{pid:it.pid,v:it.v}),q:n,ret:0,owner:u,rk:k});});
+    if(!items.length){toast("Esa oferta ya no hace falta");return;}const id=uid();openL.add(id);
+    const l={from:u,to:r.by,date:today(),agreed:today(),pending:true,ts:Date.now(),due:r.due||null,note:r.note?"Solicitud: "+r.note:"Por solicitud",req:r.id,items,log:[logE(`Préstamo creado desde la solicitud de ${U(r.by).name}`)]};
+    commit([["loans/"+id,l]],`Acordado: ${U(u).name} le prestará a ${U(r.by).name}. Marquen "entregado" al pasar la carta.`);return;}
+  const g=e.target.closest("[data-goto-l]");if(g){openL.add(g.dataset.gotoL);fstate="all";fperson="";renderLoans();document.querySelector(`.loan[data-id="${g.dataset.gotoL}"]`)?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const nr=()=>{const x=clone(r);delete x.id;return x;};
+  if(e.target.closest("[data-rclose]")){const x=nr();x.closed=true;commit([["requests/"+r.id,x]],"Solicitud cerrada");return;}
+  if(e.target.closest("[data-ropen]")){const x=nr();x.closed=false;commit([["requests/"+r.id,x]],"Solicitud reabierta");return;}
+  const del=e.target.closest("[data-rdel]");
+  if(del){if(armRD!==r.id){armRD=r.id;del.textContent="¿Eliminar? Confirmar";setTimeout(()=>{if(armRD===r.id){armRD=null;del.textContent="Eliminar";}},3000);return;}
+    armRD=null;const x=nr();x.deleted=true;commit([["requests/"+r.id,x]],"Solicitud eliminada");}
+});
+
 // ---- Resumen, respaldo, moneda ----
-function loanText(l){return `${U(l.from).name} → ${U(l.to).name} (${status(l)}) · desde ${fd(l.date)}${l.due?" · devolver antes del "+fd(l.due):""}\n`+l.items.map(it=>`  • ${it.q>1?it.q+"× ":""}${cname(it)}${it.owner!==l.from?" (de "+U(it.owner).name+")":""} — ${money(price(it)*it.q)}${out(it)<=0?" ✓ devuelta":""}`).join("\n");}
+function loanText(l){return `${U(l.from).name} → ${U(l.to).name} (${pl(status(l))}) · desde ${fd(l.date)}${l.due?" · devolver antes del "+fd(l.due):""}\n`+l.items.map(it=>`  • ${it.q>1?it.q+"× ":""}${cname(it)}${it.owner!==l.from?" (de "+U(it.owner).name+")":""} — ${money(price(it)*it.q)}${out(it)<=0?" ✓ devuelta":""}`).join("\n");}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg);}catch(_){toast("No se pudo copiar");}ta.remove();}}
-$("copy").onclick=()=>{const act=S.loans.filter(l=>status(l)!=="devuelto");copyText(act.length?"Préstamos SWU activos\n"+act.map(loanText).join("\n")+"\n"+location.href.split("#")[0]:"No hay préstamos activos.","Resumen copiado");};
-$("backup").onclick=()=>{$("bktext").value=JSON.stringify({app:"swu-prestamos",v:2,users:DB.users,loans:DB.loans});$("bk").hidden=false;$("bktext").focus();};
+$("copy").onclick=()=>{const act=S.loans.filter(l=>status(l)!=="devuelto");copyText(act.length?"Préstamos Kogoteros (activos y por entregar)\n"+act.map(loanText).join("\n")+"\n"+location.href.split("#")[0]:"No hay préstamos activos.","Resumen copiado");};
+$("backup").onclick=()=>{$("bktext").value=JSON.stringify({app:"swu-prestamos",v:2,users:DB.users,loans:DB.loans,requests:DB.requests});$("bk").hidden=false;$("bktext").focus();};
 $("bkclose").onclick=()=>$("bk").hidden=true;
 $("bk").addEventListener("click",e=>{if(e.target.id==="bk")$("bk").hidden=true;});
 $("bkcopy").onclick=()=>copyText($("bktext").value,"Respaldo copiado");
 $("bkimp").onclick=()=>{try{const o=JSON.parse($("bktext").value);
     const toMap=x=>Array.isArray(x)?Object.fromEntries(x.map(v=>{const {id,...r}=v;return [id,r];})):x;
-    const us=toMap(o.users),ls=toMap(o.loans);if(!us||!ls||typeof us!=="object"||typeof ls!=="object")throw 0;
-    const ch=[...Object.entries(us).filter(([id])=>/^[\w-]+$/.test(id)).map(([id,v])=>["users/"+id,v]),...Object.entries(ls).filter(([id])=>/^[\w-]+$/.test(id)).map(([id,v])=>["loans/"+id,v])];
+    const us=toMap(o.users),ls=toMap(o.loans),rq=toMap(o.requests||{});if(!us||!ls||typeof us!=="object"||typeof ls!=="object")throw 0;
+    const ch=[...Object.entries(us).filter(([id])=>/^[\w-]+$/.test(id)).map(([id,v])=>["users/"+id,v]),...Object.entries(ls).filter(([id])=>/^[\w-]+$/.test(id)).map(([id,v])=>["loans/"+id,v]),...Object.entries(rq).filter(([id])=>/^[\w-]+$/.test(id)).map(([id,v])=>["requests/"+id,v])];
     if(!ch.length)throw 0;$("bk").hidden=true;commit(ch,`Respaldo importado (${ch.length} registros)`);}catch(e){toast("Ese texto no es un respaldo válido");}};
 $("cur-usd").onclick=()=>{cur="USD";save();render();};$("cur-clp").onclick=()=>{cur="CLP";save();render();};
 const fxi=$("fx");fxi.value=fx;fxi.addEventListener("input",()=>{const v=parseFloat(fxi.value);if(v>0){fx=v;save();render();}});
@@ -622,7 +730,7 @@ function render(){
   if(!ready)return;derive();
   $("cur-usd").setAttribute("aria-pressed",cur==="USD");$("cur-clp").setAttribute("aria-pressed",cur==="CLP");$("fxwrap").hidden=cur!=="CLP";
   document.querySelector("#dcustom input[name=p]").placeholder=cur==="USD"?"US$":"CLP";
-  renderPeople();renderDraftWho();renderDraft();renderFlow();renderLoans();
+  renderPeople();renderReqs();renderDraftWho();renderDraft();renderFlow();renderLoans();
 }
 connect();
 
