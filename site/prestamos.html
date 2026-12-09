@@ -208,7 +208,7 @@ ul.cl{list-style:none;margin:0;padding:0;display:grid}
 </style>
     <section class="panel" aria-labelledby="h-flujo">
       <div class="ph"><h2 id="h-flujo">Flujo de cartas</h2>
-        <div class="seg" role="group" aria-label="Vista del flujo"><button id="fv-map" aria-pressed="true">Mapa</button><button id="fv-tree" aria-pressed="false">Por dueño</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button id="fv-val" aria-pressed="false">Mostrar precios</button><div class="seg" role="group" aria-label="Vista del flujo"><button id="fv-map" aria-pressed="true">Mapa</button><button id="fv-tree" aria-pressed="false">Por dueño</button></div></div>
       </div>
       <p class="muted" id="fhelp" style="margin:0"></p>
       <div id="fmap"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Mapa de préstamos activos entre personas"></svg></div><div class="fempty muted" id="fempty" hidden>Sin préstamos activos. Cuando registres uno aparecerá aquí como una flecha.</div><div class="focus" id="focus"></div></div>
@@ -490,6 +490,8 @@ $("dcreate").addEventListener("click",()=>{
 
 // ---- Flujo: mapa y árbol ----
 let fview="map",fsel=null;const openT=new Set();
+let showV=lsGet("swu-loans-showv")==="1";const pv=v=>showV?" · "+money(v):"";
+$("fv-val").onclick=()=>{showV=!showV;lsSet("swu-loans-showv",showV?"1":"0");renderFlow();};
 function edges(){const m=new Map();for(const l of S.loans){if(status(l)==="devuelto")continue;const k=l.from+">"+l.to;const e=m.get(k)||{from:l.from,to:l.to,q:0,v:0,loans:[],late:false};e.q+=outQty(l);e.v+=outVal(l);e.loans.push(l);if(status(l)==="vencido")e.late=true;m.set(k,e);}return [...m.values()];}
 const svg=$("svg");
 function drawMap(){
@@ -499,19 +501,22 @@ function drawMap(){
   $("fempty").textContent="Sin préstamos activos. Cuando registres uno aparecerá aquí como una flecha.";
   const small=W<520,R=small?20:26,cx=W/2,cy=H/2,rad=Math.max(40,Math.min(W/2-(small?50:80),H/2-48));
   const P={};us.forEach((u,i)=>{const a=us.length===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/us.length;P[u.id]={x:cx+rad*Math.cos(a),y:cy+rad*Math.sin(a)};});
-  const mx=Math.max(1,...E.map(e=>e.v));
+  const mx=Math.max(1,...E.map(e=>e.q));
   let g="";
   for(const e of E){const a=P[e.from],b=P[e.to];if(!a||!b)continue;
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,bend=Math.min(60,len*.18);
     const C={x:(a.x+b.x)/2+nx*bend,y:(a.y+b.y)/2+ny*bend};
     const sh=(p,q,d)=>{const L=Math.hypot(q.x-p.x,q.y-p.y)||1;return {x:p.x+(q.x-p.x)/L*d,y:p.y+(q.y-p.y)/L*d};};
-    const s=sh(a,C,R+4),t=sh(b,C,R+10),w=2+6*e.v/mx,col=U(e.from).color;
+    const s=sh(a,C,R+4),t=sh(b,C,R+10),w=2+5*e.q/mx,col=U(e.from).color;
     const ux=(t.x-C.x),uy=(t.y-C.y),ul=Math.hypot(ux,uy)||1,ax=ux/ul,ay=uy/ul,hs=8+w;
     const tip={x:t.x+ax*6,y:t.y+ay*6},h1={x:tip.x-ax*hs-ay*hs*.6,y:tip.y-ay*hs+ax*hs*.6},h2={x:tip.x-ax*hs+ay*hs*.6,y:tip.y-ay*hs-ax*hs*.6};
     const m={x:.25*s.x+.5*C.x+.25*t.x,y:.25*s.y+.5*C.y+.25*t.y},on=fsel&&fsel.e===e.from+">"+e.to;
-    const lab=small?`${e.q}`:`${e.q} · ${money(e.v)}`,lw=lab.length*6.6+14;
+    const lab=showV?(small?`${e.q}`:`${e.q} · ${money(e.v)}`):`${e.q}`,lw=Math.max(26,lab.length*6.6+14);
     g+=`<g class="edge${on?" on":""}" data-e="${e.from}>${e.to}" tabindex="0" role="button" aria-label="${esc(U(e.from).name)} prestó ${e.q} cartas a ${esc(U(e.to).name)}"><path d="M${s.x},${s.y} Q${C.x},${C.y} ${t.x},${t.y}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity="${on?1:.6}" stroke-linecap="round"/><path d="M${s.x},${s.y} Q${C.x},${C.y} ${t.x},${t.y}" fill="none" stroke="transparent" stroke-width="22"/><polygon points="${tip.x},${tip.y} ${h1.x},${h1.y} ${h2.x},${h2.y}" fill="${col}"/><rect x="${m.x-lw/2}" y="${m.y-11}" width="${lw}" height="22" rx="11" fill="#fff" stroke="${e.late?"var(--bad)":col}" stroke-width="${e.late?2:1}"/><text class="lv" x="${m.x}" y="${m.y+4}" text-anchor="middle" fill="${e.late?"var(--bad)":"var(--fg)"}">${esc(lab)}</text></g>`;}
-  for(const u of us){const p=P[u.id],on=fsel&&fsel.u===u.id,ini=u.name.trim().slice(0,2).toUpperCase(),below=p.y>=cy-2||us.length===2;
+  // Iniciales únicas: "Pancho 1" → P1, "Pato" → PA; si dos chocan, primera + última letra
+  const INI={},seen=new Set();for(const u of us){const w=u.name.trim().split(/\s+/);let i=(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();
+    if(seen.has(i))i=(w[0][0]+u.name.trim().slice(-1)).toUpperCase();seen.add(i);INI[u.id]=i;}
+  for(const u of us){const p=P[u.id],on=fsel&&fsel.u===u.id,ini=INI[u.id],below=p.y>=cy-2||us.length===2;
     g+=`<g class="node" data-u="${u.id}" tabindex="0" role="button" aria-label="Ver préstamos de ${esc(u.name)}"><circle cx="${p.x}" cy="${p.y}" r="${R+(on?4:0)}" fill="${u.color}" stroke="#fff" stroke-width="3"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" fill="#fff" style="font:700 ${small?13:15}px var(--display)">${esc(ini)}</text><text class="lbl" x="${p.x}" y="${below?p.y+R+18:p.y-R-9}" text-anchor="middle" fill="var(--fg)">${esc(u.name)}</text></g>`;}
   svg.innerHTML=g;
 }
@@ -519,13 +524,13 @@ const ro=new ResizeObserver(()=>{if(fview==="map")drawMap();});ro.observe(svg);
 function selectMap(t){const e=t.closest(".edge"),n=t.closest(".node");if(e)fsel={e:e.dataset.e};else if(n)fsel={u:n.dataset.u};else return;drawMap();renderFocus();}
 svg.addEventListener("click",e=>selectMap(e.target));
 svg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectMap(e.target);}});
-function loanMini(l){return `<div class="mini">${l.items.filter(it=>out(it)>0).map(it=>`<div class="mc">${thumb(it)}<span><b>${esc(cname(it))}</b><small>${out(it)}× · ${money(price(it)*out(it))}${it.src?" · re-préstamo":""}</small></span></div>`).join("")}</div>`;}
+function loanMini(l){return `<div class="mini">${l.items.filter(it=>out(it)>0).map(it=>`<div class="mc">${thumb(it)}<span><b>${esc(cname(it))}</b><small>${out(it)}×${pv(price(it)*out(it))}${it.src?" · re-préstamo":""}</small></span></div>`).join("")}</div>`;}
 function renderFocus(){
   const f=$("focus");if(!fsel){f.innerHTML="";return;}
   let title,ls;
   if(fsel.e){const [a,b]=fsel.e.split(">");title=`<span class="who-c" style="--c:${U(a).color}">${esc(U(a).name)}</span> → <span class="who-c" style="--c:${U(b).color}">${esc(U(b).name)}</span>`;ls=S.loans.filter(l=>l.from===a&&l.to===b&&status(l)!=="devuelto");}
   else{const u=U(fsel.u);title=`<span class="who-c" style="--c:${u.color}">${esc(u.name)}</span><span class="muted">presta y recibe</span>`;ls=S.loans.filter(l=>(l.from===u.id||l.to===u.id)&&status(l)!=="devuelto");}
-  f.innerHTML=`<h3>${title}<button class="x" id="fclr" aria-label="Cerrar detalle">✕</button></h3>`+(ls.length?ls.map(l=>`<details class="tn" style="--c:${U(l.from).color}" ${ls.length===1?"open":""}><summary><span class="nm">${esc(U(l.from).name)} → ${esc(U(l.to).name)}</span><span class="muted">${outQty(l)} cartas · ${money(outVal(l))}</span><span class="sp"></span><span class="pill ${status(l)}">${status(l)}</span></summary><div class="body"><div class="muted">Desde ${fd(l.date)}${l.due?" · vence "+fd(l.due):""}${l.note?" · "+esc(l.note):""}</div>${loanMini(l)}<button data-goto="${l.id}">Ver en la lista ↓</button></div></details>`).join(""):`<p class="muted">Sin préstamos activos.</p>`);
+  f.innerHTML=`<h3>${title}<button class="x" id="fclr" aria-label="Cerrar detalle">✕</button></h3>`+(ls.length?ls.map(l=>`<details class="tn" style="--c:${U(l.from).color}" ${ls.length===1?"open":""}><summary><span class="nm">${esc(U(l.from).name)} → ${esc(U(l.to).name)}</span><span class="muted">${outQty(l)} carta${outQty(l)===1?"":"s"}${pv(outVal(l))}</span><span class="sp"></span><span class="pill ${status(l)}">${status(l)}</span></summary><div class="body"><div class="muted">Desde ${fd(l.date)}${l.due?" · vence "+fd(l.due):""}${l.note?" · "+esc(l.note):""}</div>${loanMini(l)}<button data-goto="${l.id}">Ver en la lista ↓</button></div></details>`).join(""):`<p class="muted">Sin préstamos activos.</p>`);
 }
 $("focus").addEventListener("click",e=>{if(e.target.id==="fclr"){fsel=null;drawMap();renderFocus();return;}
   const g=e.target.closest("[data-goto]");if(g){openL.add(g.dataset.goto);fstate="all";fperson="";renderLoans();document.querySelector(`.loan[data-id="${g.dataset.goto}"]`)?.scrollIntoView({behavior:"smooth",block:"start"});}});
@@ -537,18 +542,19 @@ function buildTree(){
   const branch=(insts,path)=>{const by=new Map();for(const n of insts){const k=n.l.to;(by.get(k)||by.set(k,[]).get(k)).push(n);}
     return [...by.entries()].map(([to,ns])=>{const p=path+">"+to,sub=ns.flatMap(n=>kids.get(keyOf(n.l.id,n.k))||[]);
       const q=ns.reduce((a,n)=>a+out(n.it),0),v=ns.reduce((a,n)=>a+out(n.it)*price(n.it),0),late=ns.some(n=>status(n.l)==="vencido");
-      return `<li><details class="tn" style="--c:${U(to).color}" data-p="${esc(p)}"${openT.has(p)?" open":""}><summary><span class="nm">→ ${esc(U(to).name)}</span><span class="muted">${q} carta${q===1?"":"s"} · ${money(v)}</span><span class="sp"></span>${late?`<span class="pill vencido">vencido</span>`:""}${sub.length?`<span class="tag">re-presta ${sub.reduce((a,n)=>a+out(n.it),0)}</span>`:""}</summary><div class="body"><div class="mini">${ns.map(n=>`<div class="mc">${thumb(n.it)}<span><b>${esc(cname(n.it))}</b><small>${out(n.it)}× · desde ${fd(n.l.date)}${n.l.due?" · vence "+fd(n.l.due):""}</small></span></div>`).join("")}</div>${sub.length?`<ul>${branch(sub,p)}</ul>`:""}</div></details></li>`;}).join("");};
+      return `<li><details class="tn" style="--c:${U(to).color}" data-p="${esc(p)}"${openT.has(p)?" open":""}><summary><span class="nm">→ ${esc(U(to).name)}</span><span class="muted">${q} carta${q===1?"":"s"}${pv(v)}</span><span class="sp"></span>${late?`<span class="pill vencido">vencido</span>`:""}${sub.length?`<span class="tag">re-presta ${sub.reduce((a,n)=>a+out(n.it),0)}</span>`:""}</summary><div class="body"><div class="mini">${ns.map(n=>`<div class="mc">${thumb(n.it)}<span><b>${esc(cname(n.it))}</b><small>${out(n.it)}×${pv(out(n.it)*price(n.it))} · desde ${fd(n.l.date)}${n.l.due?" · vence "+fd(n.l.due):""}</small></span></div>`).join("")}</div>${sub.length?`<ul>${branch(sub,p)}</ul>`:""}</div></details></li>`;}).join("");};
   const html=S.users.filter(u=>roots.has(u.id)).map(u=>{const r=roots.get(u.id),q=r.reduce((a,n)=>a+out(n.it),0),v=r.reduce((a,n)=>a+out(n.it)*price(n.it),0),p=u.id;
-    return `<li><details class="tn" style="--c:${u.color}" data-p="${p}"${openT.has(p)||!openT.size?" open":""}><summary><span class="nm">${esc(u.name)}</span><span class="muted">dueño · ${q} carta${q===1?"":"s"} fuera · ${money(v)}</span></summary><div class="body"><ul>${branch(r,p)}</ul></div></details></li>`;}).join("");
+    return `<li><details class="tn" style="--c:${u.color}" data-p="${p}"${openT.has(p)||!openT.size?" open":""}><summary><span class="nm">${esc(u.name)}</span><span class="muted">dueño · ${q} carta${q===1?"":"s"} fuera${pv(v)}</span></summary><div class="body"><ul>${branch(r,p)}</ul></div></details></li>`;}).join("");
   $("tree").innerHTML=html||`<li class="blank">Nadie tiene cartas prestadas ahora.</li>`;
 }
 $("tree").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.p)return;if(d.open)openT.add(d.dataset.p);else openT.delete(d.dataset.p);},true);
 $("t-open").onclick=()=>{$("tree").querySelectorAll("details").forEach(d=>d.open=true);};
 $("t-close").onclick=()=>{$("tree").querySelectorAll("details").forEach(d=>d.open=false);openT.add("_");};
 function renderFlow(){
+  $("fv-val").setAttribute("aria-pressed",showV);$("fv-val").textContent=showV?"Ocultar precios":"Mostrar precios";
   $("fv-map").setAttribute("aria-pressed",fview==="map");$("fv-tree").setAttribute("aria-pressed",fview==="tree");
   $("fmap").hidden=fview!=="map";$("ftree").hidden=fview!=="tree";
-  $("fhelp").textContent=fview==="map"?"Cada flecha va de quien presta a quien recibe; el grosor es el valor. Toca una flecha o una persona para expandir el detalle.":"Cada dueño y el recorrido de sus cartas: a quién se las prestó y si esa persona las re-prestó. Toca un nodo para expandirlo.";
+  $("fhelp").textContent=fview==="map"?"Cada flecha va de quien presta a quien recibe; el número es la cantidad de cartas. Toca una flecha o una persona para expandir el detalle.":"Cada dueño y el recorrido de sus cartas: a quién se las prestó y si esa persona las re-prestó. Toca un nodo para expandirlo.";
   if(fview==="map"){drawMap();renderFocus();}else buildTree();
 }
 $("fv-map").onclick=()=>{fview="map";renderFlow();};$("fv-tree").onclick=()=>{fview="tree";renderFlow();};
