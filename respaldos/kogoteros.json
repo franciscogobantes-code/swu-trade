@@ -1,0 +1,44 @@
+{
+ "users": {
+  "u1": {
+   "color": "#c4452b",
+   "name": "Pancho 1",
+   "order": 1
+  },
+  "u2": {
+   "color": "#2d5d8c",
+   "name": "Pancho 2",
+   "order": 2
+  },
+  "u3": {
+   "color": "#2e7d4f",
+   "name": "Pato",
+   "order": 3
+  },
+  "u4": {
+   "color": "#8a4fbf",
+   "name": "Juan",
+   "order": 4
+  },
+  "u5": {
+   "color": "#b7791f",
+   "name": "Benja",
+   "order": 5
+  },
+  "u6": {
+   "color": "#0f7f86",
+   "name": "José",
+   "order": 6
+  },
+  "u7": {
+   "color": "#c2417a",
+   "name": "Kogotero",
+   "order": 7
+  },
+  "u8": {
+   "color": "#55606e",
+   "name": "Tomislav",
+   "order": 8
+  }
+ }
+}
