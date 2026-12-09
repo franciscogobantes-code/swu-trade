@@ -1,0 +1,30 @@
+name: Respaldo préstamos Kogoteros
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # todos los días 09:17 UTC (06:17 en Chile)
+  workflow_dispatch:         # botón "Run workflow" para respaldar a mano
+
+permissions:
+  contents: write
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar los préstamos desde Firebase
+        env:
+          DB_URL: ${{ secrets.FIREBASE_DB_URL }}
+          GROUP_KEY: ${{ secrets.KOGOTEROS_KEY }}
+        run: |
+          mkdir -p respaldos
+          curl -fsS "${DB_URL%/}/grupos/${GROUP_KEY}.json" -o /tmp/kogoteros.json
+          python3 -c "import json,sys;d=json.load(open('/tmp/kogoteros.json'));sys.exit(0 if d else 'Respaldo vacío: no se guarda')"
+          python3 -c "import json;json.dump(json.load(open('/tmp/kogoteros.json')),open('respaldos/kogoteros.json','w'),ensure_ascii=False,indent=1,sort_keys=True)"
+      - name: Guardar en el repositorio (cada día queda en el historial)
+        run: |
+          git config user.name "respaldo-bot"
+          git config user.email "respaldo-bot@users.noreply.github.com"
+          git add respaldos/kogoteros.json
+          git diff --cached --quiet || (git commit -m "Respaldo préstamos $(date -u +%F)" && git push)
