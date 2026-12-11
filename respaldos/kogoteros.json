@@ -1,4 +1,252 @@
 {
+ "loans": {
+  "55jvoib": {
+   "date": "2026-12-09",
+   "from": "u2",
+   "items": [
+    {
+     "owner": "u2",
+     "pid": 731881,
+     "q": 2,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "to": "u4",
+   "ts": 1796824208026
+  },
+  "7w8ay25": {
+   "agreed": "2026-12-09",
+   "date": "2026-12-09",
+   "from": "u1",
+   "items": [
+    {
+     "owner": "u1",
+     "pid": 682385,
+     "q": 1,
+     "ret": 0,
+     "v": "F"
+    },
+    {
+     "owner": "u1",
+     "pid": 675525,
+     "q": 1,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    },
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Pancho 1 entregó las cartas a Juan"
+    }
+   ],
+   "note": "Para el PQ entregado el miercoles 09/12",
+   "pending": false,
+   "to": "u4",
+   "ts": 1796841336766
+  },
+  "ahwuxq4": {
+   "date": "2026-12-09",
+   "from": "u4",
+   "items": [
+    {
+     "owner": "u4",
+     "pid": 720169,
+     "q": 1,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "to": "u2",
+   "ts": 1796824707303
+  },
+  "l5rtvwe": {
+   "date": "2026-12-09",
+   "from": "u2",
+   "items": [
+    {
+     "owner": "u2",
+     "pid": 678655,
+     "q": 1,
+     "ret": 0,
+     "v": "N"
+    },
+    {
+     "owner": "u2",
+     "pid": 672471,
+     "q": 1,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "to": "u1",
+   "ts": 1796824542851
+  },
+  "n9s9h12": {
+   "date": "2026-12-09",
+   "from": "u5",
+   "items": [
+    {
+     "owner": "u5",
+     "pid": 703347,
+     "q": 1,
+     "ret": 0,
+     "v": "N"
+    },
+    {
+     "owner": "u5",
+     "pid": 637898,
+     "q": 1,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "Benja",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "to": "u4",
+   "ts": 1796825717220
+  },
+  "olbb23h": {
+   "date": "2026-12-09",
+   "from": "u2",
+   "items": [
+    {
+     "owner": "u2",
+     "pid": 731903,
+     "q": 2,
+     "ret": 0,
+     "v": "N"
+    },
+    {
+     "owner": "u2",
+     "pid": 731902,
+     "q": 2,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "to": "u5",
+   "ts": 1796824820846
+  },
+  "oos4vk1": {
+   "agreed": "2026-12-10",
+   "date": "2026-12-10",
+   "from": "u4",
+   "items": [
+    {
+     "owner": "u4",
+     "pid": 673074,
+     "q": 2,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "Juan",
+     "d": "2026-12-10",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "pending": false,
+   "to": "u3",
+   "ts": 1796935997522
+  },
+  "qim991p": {
+   "date": "2026-12-09",
+   "from": "u2",
+   "items": [
+    {
+     "owner": "u2",
+     "pid": 720808,
+     "q": 1,
+     "ret": 0,
+     "v": "F"
+    }
+   ],
+   "log": [
+    {
+     "by": "alguien",
+     "d": "2026-12-09",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "to": "u4",
+   "ts": 1796824171636
+  },
+  "ykzrq13": {
+   "agreed": "2026-12-10",
+   "date": "2026-12-10",
+   "from": "u4",
+   "items": [
+    {
+     "owner": "u4",
+     "pid": 621200,
+     "q": 2,
+     "ret": 0,
+     "v": "N"
+    }
+   ],
+   "log": [
+    {
+     "by": "Juan",
+     "d": "2026-12-10",
+     "t": "Préstamo registrado"
+    }
+   ],
+   "note": "",
+   "pending": false,
+   "to": "u3",
+   "ts": 1796935958705
+  }
+ },
  "users": {
   "u1": {
    "color": "#c4452b",
